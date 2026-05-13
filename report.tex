@@ -1,0 +1,370 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[a4paper,margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{titlesec}
+
+\setlist[itemize]{itemsep=2pt,topsep=2pt}
+\titlespacing*{\section}{0pt}{8pt}{4pt}
+\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=black,
+  citecolor=black,
+  urlcolor=blue!50!black
+}
+
+\newcommand{\TBox}{\textsf{T-Box}}
+\newcommand{\RBox}{\textsf{R-Box}}
+\newcommand{\ABox}{\textsf{A-Box}}
+\newcommand{\ALC}{\mathcal{ALC}}
+\newcommand{\ALCQI}{\mathcal{ALCQI}}
+\newcommand{\concept}[1]{\textsf{#1}}
+\newcommand{\role}[1]{\textit{#1}}
+
+\title{\textbf{An $\ALCQI$ Ontology for the E-Commerce Domain}}
+\author{Jacopo Parretti}
+\date{}
+
+\begin{document}
+\maketitle
+
+\vspace{-2.5em}
+
+\begin{abstract}
+\noindent
+This report documents the design of an OWL~2.0 ontology that
+formalises the e-commerce domain in the description-logic fragment
+$\ALCQI$. After a concise theoretical introduction to description
+logics, the architecture of the ontology is presented along the
+classical T-Box / R-Box / A-Box decomposition, with emphasis on the
+defined concepts that exercise qualified number restrictions and
+inverse roles. The ontology has been verified for consistency and
+classified using the HermiT reasoner inside Protégé.
+\end{abstract}
+
+\section{Introduction}
+
+Description Logics (DLs) are a family of formal knowledge
+representation languages designed as decidable fragments of
+first-order logic. They provide the logical foundation of the Web
+Ontology Language (OWL) and underpin the modern Semantic Web
+infrastructure~\cite{baader2017}. The interest of DLs lies in the
+trade-off they realise between \emph{expressiveness} and
+\emph{computational tractability}: the language is rich enough to
+encode terminological knowledge about a domain of interest, yet
+restricted enough to admit sound and complete reasoning procedures,
+typically based on tableau algorithms.
+
+This work develops a DL ontology modelling an e-commerce platform.
+The domain comprises agents (customers, sellers, employees,
+manufacturers, brands), products (physical and digital), orders and
+their lifecycle states, payments, addresses, reviews, categories,
+and shopping carts. The ontology is expressed in the $\ALCQI$
+fragment and is delivered as an OWL~2.0 file
+(\texttt{ecommerce\_ontology.owl}). Reasoning has been performed
+with HermiT~1.4.3 under Protégé~5.6.9.
+
+The remainder of the report is organised as follows. Section~\ref{sec:theory}
+recalls the syntax and semantics of $\ALC$ and of its extension to
+$\ALCQI$. Section~\ref{sec:architecture} introduces the three-layer
+knowledge-base architecture. Section~\ref{sec:ontology} describes
+the concrete ontology. Section~\ref{sec:reasoning} discusses the
+inferences obtained through classification. Section~\ref{sec:conclusion}
+concludes.
+
+\section{Theoretical background}\label{sec:theory}
+
+\subsection{Syntax and semantics of $\ALC$}
+
+The basic description logic $\ALC$ (Attributive Language with
+Complement) is built over disjoint sets of \emph{concept names}
+$N_C$, \emph{role names} $N_R$ and \emph{individual names} $N_I$.
+Concept descriptions are obtained by the abstract syntax
+\[
+C, D \;::=\; A \;\mid\; \top \;\mid\; \bot \;\mid\; \neg C \;\mid\;
+C \sqcap D \;\mid\; C \sqcup D \;\mid\; \exists R . C \;\mid\;
+\forall R . C ,
+\]
+with $A \in N_C$ a concept name and $R \in N_R$ a role name.
+
+The semantics is given by an interpretation
+$\mathcal{I} = (\Delta^{\mathcal{I}}, \cdot^{\mathcal{I}})$, where
+$\Delta^{\mathcal{I}}$ is a non-empty domain and $\cdot^{\mathcal{I}}$
+maps each concept name to a subset of $\Delta^{\mathcal{I}}$ and each
+role name to a subset of $\Delta^{\mathcal{I}} \times
+\Delta^{\mathcal{I}}$. The interpretation is extended to complex
+concepts by the usual clauses, in particular
+\[
+(\exists R.C)^{\mathcal{I}} \;=\; \{\, x \in \Delta^{\mathcal{I}}
+\mid \exists y.\,(x,y) \in R^{\mathcal{I}} \wedge y \in C^{\mathcal{I}}\,\},
+\]
+and dually for $\forall R.C$. Inclusion axioms $C \sqsubseteq D$ are
+satisfied by $\mathcal{I}$ whenever $C^{\mathcal{I}} \subseteq
+D^{\mathcal{I}}$; equivalence axioms $C \equiv D$ require the two
+extensions to coincide.
+
+\subsection{The extension to $\ALCQI$}
+
+The logic adopted in this work extends $\ALC$ with two additional
+constructors:
+
+\begin{itemize}
+  \item \textbf{Qualified number restrictions} ($\mathcal{Q}$). Given
+  a role $R$, a concept $C$ and a non-negative integer $n$, the
+  expressions $\geq\!n\,R.C$ and $\leq\!n\,R.C$ are concepts, with
+  the intended semantics
+  \begin{align*}
+    (\geq\!n\,R.C)^{\mathcal{I}} &= \{\,x \mid
+      \#\{y : (x,y) \in R^{\mathcal{I}} \wedge y \in C^{\mathcal{I}}\}
+      \geq n \,\}, \\
+    (\leq\!n\,R.C)^{\mathcal{I}} &= \{\,x \mid
+      \#\{y : (x,y) \in R^{\mathcal{I}} \wedge y \in C^{\mathcal{I}}\}
+      \leq n \,\}.
+  \end{align*}
+
+  \item \textbf{Inverse roles} ($\mathcal{I}$). Given a role $R$, the
+  expression $R^{-}$ is also a role, interpreted as
+  $(R^{-})^{\mathcal{I}} = \{(x,y) \in \Delta^{\mathcal{I}} \times
+  \Delta^{\mathcal{I}} \mid (y,x) \in R^{\mathcal{I}}\}$.
+\end{itemize}
+
+\noindent
+Both constructors preserve decidability of the satisfiability and
+subsumption problems; reasoning in $\ALCQI$ is \textsc{ExpTime}-complete.
+The qualified number restrictions allow one to enforce
+\emph{cardinality constraints relative to a class}, which is the
+appropriate mechanism for modelling notions such as ``a customer
+that placed at least five delivered orders''. Inverse roles avoid
+the need to assert symmetric relational facts twice, since one
+direction can be derived from the other by the reasoner.
+
+\subsection{Knowledge-base architecture}\label{sec:architecture}
+
+A DL knowledge base is canonically structured into three components.
+The \TBox{} (terminological box) contains \emph{primitive concept
+definitions}, expressed as inclusion axioms $C \sqsubseteq D$, and
+\emph{full concept definitions}, expressed as equivalence axioms
+$C \equiv D$. The \RBox{} (role box) collects axioms about roles:
+role-inclusion axioms and the declaration of role characteristics
+such as functionality, inverse-functionality and transitivity.
+The \ABox{} (assertional box) contains assertions about individual
+objects of the domain, of the form $C(a)$ (concept instantiation)
+or $R(a,b)$ (relation instantiation). Reasoning services such as
+\emph{consistency checking}, \emph{classification} and
+\emph{instance checking} operate jointly on the three components.
+
+\section{Ontology}\label{sec:ontology}
+
+\subsection{Primitive concept hierarchy}
+
+The skeleton of the \TBox{} consists of eight pairwise-disjoint
+top-level concepts:
+\[
+\concept{Agent} \mid \concept{Product} \mid \concept{Order} \mid
+\concept{Payment} \mid \concept{Address} \mid \concept{Review} \mid
+\concept{Category} \mid \concept{ShoppingCart}.
+\]
+Each top-level concept is further specialised by means of
+subsumption axioms. \concept{Agent} is partitioned into
+\concept{Person} (with sub-concepts \concept{Customer},
+\concept{Seller}, \concept{Employee}) and \concept{Organization}
+(with sub-concepts \concept{Manufacturer}, \concept{Brand}).
+\concept{Product} is partitioned into \concept{PhysicalProduct}
+(refined into \concept{Electronics}, \concept{Clothing},
+\concept{Book}, and their leaves) and \concept{DigitalProduct}
+(\concept{Ebook}, \concept{Software}, \concept{MusicAlbum}).
+\concept{Order} is partitioned by lifecycle status into
+\concept{PendingOrder}, \concept{ShippedOrder},
+\concept{DeliveredOrder}, \concept{CancelledOrder}. Thirteen
+disjointness axioms enforce mutual exclusivity at every level of
+the hierarchy.
+
+A small number of \emph{inclusion axioms on primitives} attach
+necessary conditions to top-level concepts, for instance
+\begin{align*}
+\concept{Product} &\sqsubseteq
+   \exists \role{belongsToCategory}.\concept{Category}
+   \sqcap \exists \role{producedBy}.\concept{Manufacturer}, \\
+\concept{Order}   &\sqsubseteq
+   \exists \role{contains}.\concept{Product}
+   \sqcap \exists \role{placedBy}.\concept{Customer}
+   \sqcap \exists \role{paidBy}.\concept{Payment}, \\
+\concept{Review}  &\sqsubseteq
+   \exists \role{writtenBy}.\concept{Customer}
+   \sqcap \exists \role{reviewsProduct}.\concept{Product}.
+\end{align*}
+
+\subsection{Role box}
+
+The \RBox{} declares 27 object properties, organised in twelve
+inverse pairs (e.g.\ $\role{placed} \equiv \role{placedBy}^{-}$,
+$\role{contains} \equiv \role{containedIn}^{-}$,
+$\role{hasWritten} \equiv \role{writtenBy}^{-}$) plus a few
+standalone roles. Three role characteristics are used:
+\begin{itemize}
+  \item \textbf{Functional} (ten roles): \role{placedBy},
+    \role{producedBy}, \role{hasBrand}, \role{hasShippingAddress},
+    \role{hasBillingAddress}, \role{paidBy}, \role{reviewsProduct},
+    \role{writtenBy}, \role{ownsCart}, \role{employedBy}.
+  \item \textbf{Inverse-functional} (two roles): \role{paidBy} and
+    \role{ownsCart}.
+  \item \textbf{Transitive} (one role): \role{hasSubCategory},
+    encoding the recursive containment between sub-categories of
+    products.
+\end{itemize}
+Eight data properties (\role{hasPrice}, \role{hasName},
+\role{hasEmail}, \role{hasRating}, \role{stockQuantity},
+\role{orderDate}, \role{isbn}, \role{modelNumber}) complete the
+role box.
+
+\subsection{Defined concepts}
+
+The expressive core of the ontology is a set of seventeen defined
+concepts introduced through equivalence axioms. Table~\ref{tab:defined}
+lists the most representative cases; the constructors involved
+($\mathcal{Q}$, $\mathcal{I}$, $\exists/\forall$, $\sqcup$) cover the
+full $\ALCQI$ fragment.
+
+\begin{table}[h]
+\centering
+\small
+\renewcommand{\arraystretch}{1.18}
+\begin{tabular}{@{}l@{\hskip 1em}l@{}}
+\toprule
+\textbf{Defined concept} & \textbf{Equivalence axiom} \\
+\midrule
+\concept{PremiumCustomer}      & $\concept{Customer} \sqcap\, \geq\!5\, \role{placed}.\concept{DeliveredOrder}$ \\
+\concept{NewCustomer}          & $\concept{Customer} \sqcap\, \leq\!1\, \role{placed}.\concept{Order}$ \\
+\concept{OrderlessCustomer}    & $\concept{Customer} \sqcap\, \leq\!0\, \role{placed}.\concept{Order}$ \\
+\concept{PopularProduct}       & $\concept{Product}  \sqcap\, \geq\!3\, \role{hasReview}.\concept{PositiveReview}$ \\
+\concept{UnreviewedProduct}    & $\concept{Product}  \sqcap\, \leq\!0\, \role{hasReview}.\concept{Review}$ \\
+\concept{ControversialProduct} & $\concept{Product}  \sqcap \geq\!1\,\role{hasReview}.\concept{PositiveReview} \sqcap \geq\!1\,\role{hasReview}.\concept{NegativeReview}$ \\
+\concept{HighlyRatedProduct}   & $\concept{Product}  \sqcap \geq\!5\,\role{hasReview}.\concept{PositiveReview} \sqcap \leq\!0\,\role{hasReview}.\concept{NegativeReview}$ \\
+\concept{BulkOrder}            & $\concept{Order} \sqcap\, \geq\!5\, \role{contains}.\concept{Product}$ \\
+\concept{ActiveOrder}          & $\concept{Order} \sqcap (\concept{PendingOrder} \sqcup \concept{ShippedOrder})$ \\
+\concept{DigitalOnlyOrder}     & $\concept{Order} \sqcap \exists\role{contains}.\concept{DigitalProduct} \sqcap \forall\role{contains}.\concept{DigitalProduct}$ \\
+\concept{PurePhysicalOrder}    & $\concept{Order} \sqcap \exists\role{contains}.\concept{PhysicalProduct} \sqcap \forall\role{contains}.\concept{PhysicalProduct}$ \\
+\concept{MixedOrder}           & $\concept{Order} \sqcap \exists\role{contains}.\concept{PhysicalProduct} \sqcap \exists\role{contains}.\concept{DigitalProduct}$ \\
+\concept{VerifiedReview}       & $\concept{Review}   \sqcap \exists\role{writtenBy}.\concept{PremiumCustomer}$ \\
+\concept{ElectronicsBuyer}     & $\concept{Customer} \sqcap \exists\role{placed}.(\concept{Order} \sqcap \exists\role{contains}.\concept{Electronics})$ \\
+\concept{Reviewer}             & $\concept{Customer} \sqcap\, \geq\!1\, \role{hasWritten}.\concept{Review}$ \\
+\concept{TopReviewer}          & $\concept{Customer} \sqcap\, \geq\!3\, \role{hasWritten}.\concept{Review}$ \\
+\concept{LoyalSeller}          & $\concept{Seller}   \sqcap\, \geq\!10\, \role{sellsProduct}.\concept{Product}$ \\
+\bottomrule
+\end{tabular}
+\caption{Selected $\ALCQI$ defined concepts.}
+\label{tab:defined}
+\end{table}
+
+\noindent
+Several modelling choices are worth highlighting. The pair
+\concept{Reviewer}/\concept{TopReviewer} is defined through the
+inverse role $\role{hasWritten} \equiv \role{writtenBy}^{-}$:
+$\role{hasWritten}$ is never explicitly asserted in the
+\ABox{}, yet the reasoner derives every instance of it from the
+corresponding $\role{writtenBy}$ assertion. The pair
+\concept{DigitalOnlyOrder}/\concept{PurePhysicalOrder} combines
+existential and universal restrictions on the same role,
+expressing the joint requirement that an order contains
+\emph{at least one} element of the desired type and \emph{nothing
+but} elements of that type. Cardinality thresholds
+(\concept{PremiumCustomer}, \concept{BulkOrder},
+\concept{LoyalSeller}) make essential use of the qualified number
+restrictions of $\mathcal{Q}$.
+
+\subsection{A-Box}
+
+The \ABox{} contains 63 individuals: 6 categories, 5 manufacturers,
+4 brands, 2 sellers, 5 customers, 7 products, 8 addresses, 8
+payments, 8 orders, 7 reviews, 1 shopping cart, 1 employee and 1
+organisation. Individuals are constructed so as to make the defined
+concepts non-empty, allowing the classifier to demonstrate the
+intended inferences.
+
+\section{Reasoning and verification}\label{sec:reasoning}
+
+The ontology has been validated under HermiT~1.4.3 within
+Protégé~5.6.9. The reasoner reports global consistency and produces
+a non-trivial inferred classification. Selected derivations:
+
+\begin{itemize}
+  \item the individual \texttt{john\_doe}, asserted as
+  \concept{Customer}, is reclassified as \concept{PremiumCustomer}
+  (five distinct delivered orders), \concept{TopReviewer} (four
+  reviews written, derived through the inverse role
+  \role{hasWritten}), and \concept{ElectronicsBuyer}
+  (one of his orders contains a \concept{Smartphone});
+  \item the individual \texttt{iphone15}, asserted as
+  \concept{Smartphone}, is reclassified as \concept{PopularProduct}
+  (three positive reviews) and \concept{ControversialProduct}
+  (one negative review alongside the positives);
+  \item the order \texttt{order005} is inferred to be a
+  \concept{DigitalOnlyOrder}, whereas \texttt{order007} is
+  simultaneously inferred to be \concept{BulkOrder},
+  \concept{MixedOrder} and \concept{ActiveOrder};
+  \item the individual \texttt{alice\_smith}, asserted only as
+  \concept{Customer} with no associated orders, is reclassified
+  as \concept{OrderlessCustomer}.
+\end{itemize}
+
+\noindent
+In addition to concept reclassification, HermiT populates every
+inverse role automatically: an assertion
+$\role{placedBy}(\text{order001}, \text{john\_doe})$ produces the
+inferred fact $\role{placed}(\text{john\_doe}, \text{order001})$
+without any direct assertion. The ontology metrics, as reported by
+Protégé after reasoning, are summarised in
+Table~\ref{tab:metrics}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}lr@{}}
+\toprule
+\textbf{Component} & \textbf{Count} \\
+\midrule
+Classes (of which defined) & 58 (17) \\
+Object properties (inverse pairs / functional / inv.~functional / transitive) & 27 (12 / 10 / 2 / 1) \\
+Data properties & 8 \\
+Individuals & 63 \\
+Disjoint-class axioms & 13 \\
+Inconsistencies detected & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Ontology metrics after classification.}
+\label{tab:metrics}
+\end{table}
+
+\section{Conclusion}\label{sec:conclusion}
+
+The ontology presented in this report formalises the e-commerce
+domain in the $\ALCQI$ fragment of description logic. The
+modelling choices target the constructors of $\ALCQI$: qualified
+number restrictions are used to characterise customers and
+products through cardinality thresholds on related individuals;
+inverse roles eliminate redundancy in the \ABox{}; existential
+and universal restrictions, occasionally combined on the same
+role, capture the precise semantics of order composition.
+Disjointness and role characteristics (functional,
+inverse-functional, transitive) enforce the integrity constraints
+that are intrinsic to the domain. The resulting knowledge base is
+consistent, classifies non-trivially under HermiT, and exhibits a
+balance between expressive richness and structural clarity.
+
+\begin{thebibliography}{1}
+\bibitem{baader2017}
+F.~Baader, I.~Horrocks, C.~Lutz, U.~Sattler.
+\emph{An Introduction to Description Logic}.
+Cambridge University Press, 2017.
+\end{thebibliography}
+
+\end{document}
