@@ -29,8 +29,8 @@ and to compute the classification of the asserted hierarchy.
 
 ## Architectural Overview
 
-The ontology follows the three-layer organisation adopted in the
-reference course materials (Cristani, U2.5 — *T-Box and A-Box*):
+The ontology follows the standard three-layer organisation of a
+description-logic knowledge base:
 
 1. **T-Box (terminological component).** Defines the conceptual
    vocabulary of the domain. It is articulated into:
