@@ -6,14 +6,16 @@
 \usepackage{microtype}
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
 \usepackage{enumitem}
 \usepackage{hyperref}
 \usepackage{xcolor}
 \usepackage{titlesec}
 
 \setlist[itemize]{itemsep=2pt,topsep=2pt}
-\titlespacing*{\section}{0pt}{8pt}{4pt}
-\titlespacing*{\subsection}{0pt}{6pt}{3pt}
+\titlespacing*{\section}{0pt}{10pt}{4pt}
+\titlespacing*{\subsection}{0pt}{8pt}{3pt}
 
 \hypersetup{
   colorlinks=true,
@@ -45,10 +47,16 @@ This report documents the design of an OWL~2.0 ontology that
 formalises the e-commerce domain in the description-logic fragment
 $\ALCQI$. After a concise theoretical introduction to description
 logics, the architecture of the ontology is presented along the
-classical T-Box / R-Box / A-Box decomposition, with emphasis on the
-defined concepts that exercise qualified number restrictions and
-inverse roles. The ontology has been verified for consistency and
-classified using the HermiT reasoner inside Protégé.
+classical T-Box / R-Box / A-Box decomposition. The body of the
+report is devoted to a detailed description of the modelled
+vocabulary: the hierarchy of primitive concepts and the
+disjointness constraints between them, the catalogue of object and
+data properties together with their characteristics, the set of
+defined concepts expressed through equivalence axioms, and the
+individuals that populate the assertional component. The ontology
+has been verified for consistency and classified using the HermiT
+reasoner inside Protégé; the inferences obtained are discussed in
+detail.
 \end{abstract}
 
 \section{Introduction}
@@ -73,13 +81,23 @@ fragment and is delivered as an OWL~2.0 file
 (\texttt{ecommerce\_ontology.owl}). Reasoning has been performed
 with HermiT~1.4.3 under Protégé~5.6.9.
 
-The remainder of the report is organised as follows. Section~\ref{sec:theory}
-recalls the syntax and semantics of $\ALC$ and of its extension to
-$\ALCQI$. Section~\ref{sec:architecture} introduces the three-layer
-knowledge-base architecture. Section~\ref{sec:ontology} describes
-the concrete ontology. Section~\ref{sec:reasoning} discusses the
-inferences obtained through classification. Section~\ref{sec:conclusion}
-concludes.
+The remainder of the report is organised as follows.
+Section~\ref{sec:theory} recalls the syntax and semantics of $\ALC$
+and of its extension to $\ALCQI$.
+Section~\ref{sec:architecture} introduces the three-layer
+knowledge-base architecture.
+Section~\ref{sec:hierarchy} describes the primitive concept
+hierarchy and the associated disjointness axioms.
+Section~\ref{sec:rbox} catalogues the role box.
+Section~\ref{sec:inclusion} discusses the inclusion axioms attached
+to the primitive concepts.
+Section~\ref{sec:defined} presents the defined concepts that
+realise the expressivity of $\ALCQI$.
+Section~\ref{sec:abox} documents the assertional component.
+Section~\ref{sec:reasoning} reports on the inferences produced by
+the reasoner.
+Section~\ref{sec:discussion} discusses modelling choices and
+limitations. Section~\ref{sec:conclusion} concludes.
 
 \section{Theoretical background}\label{sec:theory}
 
@@ -106,11 +124,13 @@ concepts by the usual clauses, in particular
 \[
 (\exists R.C)^{\mathcal{I}} \;=\; \{\, x \in \Delta^{\mathcal{I}}
 \mid \exists y.\,(x,y) \in R^{\mathcal{I}} \wedge y \in C^{\mathcal{I}}\,\},
+\qquad
+(\forall R.C)^{\mathcal{I}} \;=\; \{\, x \mid \forall y.\,
+(x,y) \in R^{\mathcal{I}} \rightarrow y \in C^{\mathcal{I}} \,\}.
 \]
-and dually for $\forall R.C$. Inclusion axioms $C \sqsubseteq D$ are
-satisfied by $\mathcal{I}$ whenever $C^{\mathcal{I}} \subseteq
-D^{\mathcal{I}}$; equivalence axioms $C \equiv D$ require the two
-extensions to coincide.
+Inclusion axioms $C \sqsubseteq D$ are satisfied by $\mathcal{I}$
+whenever $C^{\mathcal{I}} \subseteq D^{\mathcal{I}}$; equivalence
+axioms $C \equiv D$ require the two extensions to coincide.
 
 \subsection{The extension to $\ALCQI$}
 
@@ -118,10 +138,10 @@ The logic adopted in this work extends $\ALC$ with two additional
 constructors:
 
 \begin{itemize}
-  \item \textbf{Qualified number restrictions} ($\mathcal{Q}$). Given
-  a role $R$, a concept $C$ and a non-negative integer $n$, the
-  expressions $\geq\!n\,R.C$ and $\leq\!n\,R.C$ are concepts, with
-  the intended semantics
+  \item \textbf{Qualified number restrictions} ($\mathcal{Q}$).
+  Given a role $R$, a concept $C$ and a non-negative integer $n$,
+  the expressions $\geq\!n\,R.C$ and $\leq\!n\,R.C$ are concepts,
+  with the intended semantics
   \begin{align*}
     (\geq\!n\,R.C)^{\mathcal{I}} &= \{\,x \mid
       \#\{y : (x,y) \in R^{\mathcal{I}} \wedge y \in C^{\mathcal{I}}\}
@@ -139,13 +159,13 @@ constructors:
 
 \noindent
 Both constructors preserve decidability of the satisfiability and
-subsumption problems; reasoning in $\ALCQI$ is \textsc{ExpTime}-complete.
-The qualified number restrictions allow one to enforce
-\emph{cardinality constraints relative to a class}, which is the
-appropriate mechanism for modelling notions such as ``a customer
-that placed at least five delivered orders''. Inverse roles avoid
-the need to assert symmetric relational facts twice, since one
-direction can be derived from the other by the reasoner.
+subsumption problems; reasoning in $\ALCQI$ is
+\textsc{ExpTime}-complete. The qualified number restrictions allow
+one to enforce \emph{cardinality constraints relative to a class},
+which is the appropriate mechanism for modelling notions such as
+``a customer that placed at least five delivered orders''. Inverse
+roles avoid the need to assert symmetric relational facts twice,
+since one direction can be derived from the other by the reasoner.
 
 \subsection{Knowledge-base architecture}\label{sec:architecture}
 
@@ -160,170 +180,584 @@ The \ABox{} (assertional box) contains assertions about individual
 objects of the domain, of the form $C(a)$ (concept instantiation)
 or $R(a,b)$ (relation instantiation). Reasoning services such as
 \emph{consistency checking}, \emph{classification} and
-\emph{instance checking} operate jointly on the three components.
+\emph{instance checking} operate jointly on the three components,
+and their results constitute the inferred knowledge derived from
+the explicitly asserted axioms.
 
-\section{Ontology}\label{sec:ontology}
+\section{Primitive concept hierarchy}\label{sec:hierarchy}
 
-\subsection{Primitive concept hierarchy}
-
-The skeleton of the \TBox{} consists of eight pairwise-disjoint
-top-level concepts:
+The terminological vocabulary of the ontology is organised around
+eight top-level concepts that partition the domain into mutually
+disjoint regions:
 \[
 \concept{Agent} \mid \concept{Product} \mid \concept{Order} \mid
 \concept{Payment} \mid \concept{Address} \mid \concept{Review} \mid
 \concept{Category} \mid \concept{ShoppingCart}.
 \]
-Each top-level concept is further specialised by means of
-subsumption axioms. \concept{Agent} is partitioned into
-\concept{Person} (with sub-concepts \concept{Customer},
-\concept{Seller}, \concept{Employee}) and \concept{Organization}
-(with sub-concepts \concept{Manufacturer}, \concept{Brand}).
-\concept{Product} is partitioned into \concept{PhysicalProduct}
-(refined into \concept{Electronics}, \concept{Clothing},
-\concept{Book}, and their leaves) and \concept{DigitalProduct}
-(\concept{Ebook}, \concept{Software}, \concept{MusicAlbum}).
-\concept{Order} is partitioned by lifecycle status into
-\concept{PendingOrder}, \concept{ShippedOrder},
-\concept{DeliveredOrder}, \concept{CancelledOrder}. Thirteen
-disjointness axioms enforce mutual exclusivity at every level of
-the hierarchy.
+Each top-level concept is further refined through a sequence of
+subsumption axioms, until concrete leaf concepts are reached. The
+choice of partitioning the universe of discourse at the top level
+into eight disjoint classes reflects the observation that in an
+e-commerce setting the kinds of entities under consideration --- a
+purchasable item, a customer, a transaction, a payment instrument,
+and so on --- do not admit overlap.
 
-A small number of \emph{inclusion axioms on primitives} attach
-necessary conditions to top-level concepts, for instance
-\begin{align*}
-\concept{Product} &\sqsubseteq
-   \exists \role{belongsToCategory}.\concept{Category}
-   \sqcap \exists \role{producedBy}.\concept{Manufacturer}, \\
-\concept{Order}   &\sqsubseteq
-   \exists \role{contains}.\concept{Product}
-   \sqcap \exists \role{placedBy}.\concept{Customer}
-   \sqcap \exists \role{paidBy}.\concept{Payment}, \\
-\concept{Review}  &\sqsubseteq
-   \exists \role{writtenBy}.\concept{Customer}
-   \sqcap \exists \role{reviewsProduct}.\concept{Product}.
-\end{align*}
+\subsection{Agents}
 
-\subsection{Role box}
+The concept \concept{Agent} captures any active entity in the
+domain and is split into two sub-concepts: \concept{Person}, for
+natural persons, and \concept{Organization}, for legal entities.
 
-The \RBox{} declares 27 object properties, organised in twelve
-inverse pairs (e.g.\ $\role{placed} \equiv \role{placedBy}^{-}$,
-$\role{contains} \equiv \role{containedIn}^{-}$,
-$\role{hasWritten} \equiv \role{writtenBy}^{-}$) plus a few
-standalone roles. Three role characteristics are used:
 \begin{itemize}
-  \item \textbf{Functional} (ten roles): \role{placedBy},
-    \role{producedBy}, \role{hasBrand}, \role{hasShippingAddress},
-    \role{hasBillingAddress}, \role{paidBy}, \role{reviewsProduct},
-    \role{writtenBy}, \role{ownsCart}, \role{employedBy}.
-  \item \textbf{Inverse-functional} (two roles): \role{paidBy} and
-    \role{ownsCart}.
-  \item \textbf{Transitive} (one role): \role{hasSubCategory},
-    encoding the recursive containment between sub-categories of
-    products.
+  \item \concept{Person} is further specialised into the three
+  disjoint sub-concepts \concept{Customer} (an individual who
+  places orders and writes reviews), \concept{Seller} (an
+  individual who offers products on the platform), and
+  \concept{Employee} (an individual employed by an organisation
+  active on the platform).
+  \item \concept{Organization} is further specialised into the
+  two disjoint sub-concepts \concept{Manufacturer} (a legal
+  entity that produces products) and \concept{Brand} (a legal
+  entity to which the commercial identity of a product is
+  attached).
 \end{itemize}
-Eight data properties (\role{hasPrice}, \role{hasName},
-\role{hasEmail}, \role{hasRating}, \role{stockQuantity},
-\role{orderDate}, \role{isbn}, \role{modelNumber}) complete the
-role box.
 
-\subsection{Defined concepts}
+\noindent
+The separation between \concept{Manufacturer} and \concept{Brand}
+captures the standard distinction between the entity physically
+responsible for the production of an item and the entity under
+whose commercial name the item is sold. Although in many real
+cases the two coincide, the ontology treats them as distinct so
+that a product can refer to both without conflating their roles.
 
-The expressive core of the ontology is a set of seventeen defined
-concepts introduced through equivalence axioms. Table~\ref{tab:defined}
-lists the most representative cases; the constructors involved
-($\mathcal{Q}$, $\mathcal{I}$, $\exists/\forall$, $\sqcup$) cover the
-full $\ALCQI$ fragment.
+\subsection{Products}
+
+The concept \concept{Product} is partitioned into
+\concept{PhysicalProduct} and \concept{DigitalProduct}, reflecting
+the fundamental ontological asymmetry between goods that occupy
+physical space and require shipment, and goods that are delivered
+digitally.
+
+\concept{PhysicalProduct} is further specialised into three
+disjoint sub-concepts:
+\begin{itemize}
+  \item \concept{Electronics}, refined into the disjoint leaves
+  \concept{Smartphone}, \concept{Laptop} and \concept{Tablet};
+  \item \concept{Clothing}, refined into the disjoint leaves
+  \concept{Shirt}, \concept{Trousers} and \concept{Shoes};
+  \item \concept{Book}, treated as a leaf concept.
+\end{itemize}
+
+\noindent
+\concept{DigitalProduct} is partitioned into three disjoint leaves:
+\concept{Ebook}, \concept{Software} and \concept{MusicAlbum}. The
+hierarchy is therefore four levels deep on the product side
+(\concept{Product} $\rightarrow$ \concept{PhysicalProduct}
+$\rightarrow$ \concept{Electronics} $\rightarrow$
+\concept{Smartphone}), which is sufficient to expose product
+categorisation without inflating the taxonomy artificially.
+
+\subsection{Orders, payments, addresses, reviews}
+
+The concept \concept{Order} is partitioned by lifecycle status into
+the four disjoint sub-concepts \concept{PendingOrder},
+\concept{ShippedOrder}, \concept{DeliveredOrder} and
+\concept{CancelledOrder}. The disjointness axioms capture the
+intended semantics that an order can occupy exactly one status at
+a time; mutual exclusivity is essential for many of the defined
+concepts in Section~\ref{sec:defined} to behave as expected.
+
+The concept \concept{Payment} is partitioned into
+\concept{CreditCardPayment}, \concept{PayPalPayment} and
+\concept{BankTransferPayment}, modelling the typical settlement
+mechanisms offered on an e-commerce platform.
+
+The concept \concept{Address} is partitioned into
+\concept{ShippingAddress} and \concept{BillingAddress}. The
+separation is necessary because the two functional roles
+\role{hasShippingAddress} and \role{hasBillingAddress}, both
+declared on \concept{Order}, target different sub-concepts of
+\concept{Address}.
+
+The concept \concept{Review} is partitioned into
+\concept{PositiveReview} and \concept{NegativeReview}, a binary
+distinction sufficient for the cardinality-based defined concepts
+that classify products by reception (see
+\concept{PopularProduct}, \concept{ControversialProduct} and
+\concept{HighlyRatedProduct} in Section~\ref{sec:defined}).
+
+\subsection{Categories and shopping cart}
+
+The concepts \concept{Category} and \concept{ShoppingCart} are
+leaf concepts of the top hierarchy. \concept{Category} is the only
+concept linked to itself by a non-trivial role: the transitive
+role \role{hasSubCategory}, which encodes the recursive
+containment between categories (for instance, ``Smartphones'' is a
+sub-category of ``Electronics'', and transitively any product
+classified in ``Smartphones'' is classified in ``Electronics'').
+\concept{ShoppingCart} is the only concept that mediates between
+\concept{Customer} and \concept{Product} without going through
+\concept{Order}, and serves as the support for the functional and
+inverse-functional role \role{ownsCart} (Section~\ref{sec:rbox}).
+
+\subsection{Disjointness}
+
+Thirteen disjointness axioms are declared in the ontology. They
+operate at every level of the hierarchy and enforce the
+partitioning structure outlined above:
+\begin{center}
+\small
+\begin{tabular}{@{}l@{}}
+\toprule
+$\mathsf{DisjointClasses}(\concept{Agent}, \concept{Product},
+   \concept{Order}, \concept{Payment}, \concept{Address},
+   \concept{Review}, \concept{Category}, \concept{ShoppingCart})$ \\
+$\mathsf{DisjointClasses}(\concept{Person}, \concept{Organization})$ \\
+$\mathsf{DisjointClasses}(\concept{Customer}, \concept{Seller}, \concept{Employee})$ \\
+$\mathsf{DisjointClasses}(\concept{Manufacturer}, \concept{Brand})$ \\
+$\mathsf{DisjointClasses}(\concept{PhysicalProduct}, \concept{DigitalProduct})$ \\
+$\mathsf{DisjointClasses}(\concept{Electronics}, \concept{Clothing}, \concept{Book})$ \\
+$\mathsf{DisjointClasses}(\concept{Smartphone}, \concept{Laptop}, \concept{Tablet})$ \\
+$\mathsf{DisjointClasses}(\concept{Shirt}, \concept{Trousers}, \concept{Shoes})$ \\
+$\mathsf{DisjointClasses}(\concept{Ebook}, \concept{Software}, \concept{MusicAlbum})$ \\
+$\mathsf{DisjointClasses}(\concept{PendingOrder}, \concept{ShippedOrder},
+   \concept{DeliveredOrder}, \concept{CancelledOrder})$ \\
+$\mathsf{DisjointClasses}(\concept{CreditCardPayment},
+   \concept{PayPalPayment}, \concept{BankTransferPayment})$ \\
+$\mathsf{DisjointClasses}(\concept{ShippingAddress}, \concept{BillingAddress})$ \\
+$\mathsf{DisjointClasses}(\concept{PositiveReview}, \concept{NegativeReview})$ \\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\noindent
+The systematic use of disjointness is critical for the soundness
+of the inferred knowledge: without it, the reasoner would not be
+in a position to detect contradictions arising from misclassified
+individuals, and many cardinality-based defined concepts would
+admit unintended models.
+
+\section{Role box}\label{sec:rbox}
+
+The role box collects 27 object properties and 8 data properties.
+The object properties model the relational structure of the
+domain; the data properties associate atomic data values
+(strings, integers, floats) to individuals.
+
+\subsection{Object properties}
+
+Object properties are organised into twelve inverse pairs plus
+a small number of standalone roles, summarised in
+Table~\ref{tab:roles}. Functional and inverse-functional
+characteristics are indicated in the rightmost column, together
+with the only transitive role in the ontology.
 
 \begin{table}[h]
 \centering
 \small
-\renewcommand{\arraystretch}{1.18}
-\begin{tabular}{@{}l@{\hskip 1em}l@{}}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Role} & \textbf{Domain} & \textbf{Range} & \textbf{Characteristics} \\
+\midrule
+\role{placedBy}             & \concept{Order}        & \concept{Customer}       & functional \\
+\role{placed}               & \concept{Customer}     & \concept{Order}          & inverse of \role{placedBy} \\
+\role{contains}             & \concept{Order}        & \concept{Product}        & --- \\
+\role{containedIn}          & \concept{Product}      & \concept{Order}          & inverse of \role{contains} \\
+\role{hasItem}              & \concept{ShoppingCart} & \concept{Product}        & --- \\
+\role{inCart}               & \concept{Product}      & \concept{ShoppingCart}   & inverse of \role{hasItem} \\
+\role{ownsCart}             & \concept{Customer}     & \concept{ShoppingCart}   & functional, inverse-functional \\
+\role{cartOwner}            & \concept{ShoppingCart} & \concept{Customer}       & inverse of \role{ownsCart} \\
+\role{sellsProduct}         & \concept{Seller}       & \concept{Product}        & --- \\
+\role{soldBy}               & \concept{Product}      & \concept{Seller}         & inverse of \role{sellsProduct} \\
+\role{producedBy}           & \concept{Product}      & \concept{Manufacturer}   & functional \\
+\role{produces}             & \concept{Manufacturer} & \concept{Product}        & inverse of \role{producedBy} \\
+\role{belongsToCategory}    & \concept{Product}      & \concept{Category}       & --- \\
+\role{categoryOf}           & \concept{Category}     & \concept{Product}        & inverse of \role{belongsToCategory} \\
+\role{hasSubCategory}       & \concept{Category}     & \concept{Category}       & transitive \\
+\role{hasReview}            & \concept{Product}      & \concept{Review}         & --- \\
+\role{reviewsProduct}       & \concept{Review}       & \concept{Product}        & functional, inverse of \role{hasReview} \\
+\role{writtenBy}            & \concept{Review}       & \concept{Customer}       & functional \\
+\role{hasWritten}           & \concept{Customer}     & \concept{Review}         & inverse of \role{writtenBy} \\
+\role{hasShippingAddress}   & \concept{Order}        & \concept{ShippingAddress}& functional \\
+\role{hasBillingAddress}    & \concept{Order}        & \concept{BillingAddress} & functional \\
+\role{paidBy}               & \concept{Order}        & \concept{Payment}        & functional, inverse-functional \\
+\role{paysFor}              & \concept{Payment}      & \concept{Order}          & inverse of \role{paidBy} \\
+\role{hasBrand}             & \concept{Product}      & \concept{Brand}          & functional \\
+\role{brandOf}              & \concept{Brand}        & \concept{Product}        & inverse of \role{hasBrand} \\
+\role{employs}              & \concept{Organization} & \concept{Employee}       & --- \\
+\role{employedBy}           & \concept{Employee}     & \concept{Organization}   & functional, inverse of \role{employs} \\
+\bottomrule
+\end{tabular}
+\caption{Object properties of the ontology.}\label{tab:roles}
+\end{table}
+
+\subsection{Role characteristics: rationale}
+
+Each role characteristic is asserted in response to a concrete
+modelling requirement. The ten functional roles correspond to
+``exactly one'' relations: an order is placed by exactly one
+customer, contains exactly one shipping address, is paid by
+exactly one payment instrument; a product is produced by exactly
+one manufacturer and bears exactly one brand; a review is written
+by exactly one customer and refers to exactly one product; a
+customer owns at most one shopping cart; an employee is employed
+by exactly one organisation. The inverse-functional declaration
+on \role{paidBy} captures the constraint that the same payment
+instrument cannot settle two distinct orders, while the
+inverse-functional declaration on \role{ownsCart} ensures that a
+shopping cart is owned by at most one customer.
+
+The transitive role \role{hasSubCategory} is the only place in
+which a role characteristic is used to obtain a transitive closure
+inference. If $\role{hasSubCategory}(\text{electronics},
+\text{smartphones})$ and $\role{hasSubCategory}(\text{smartphones},
+\text{premium-smartphones})$ are both asserted, the reasoner
+infers $\role{hasSubCategory}(\text{electronics},
+\text{premium-smartphones})$ without any further intervention.
+
+\subsection{Data properties}
+
+Eight data properties are declared in the ontology, summarised in
+Table~\ref{tab:data}. All but \role{hasEmail} are functional;
+\role{hasEmail} is left non-functional because a person may have
+multiple email addresses associated with the platform.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}l l l l@{}}
+\toprule
+\textbf{Property} & \textbf{Domain} & \textbf{Range} & \textbf{Functional?} \\
+\midrule
+\role{hasPrice}       & \concept{Product}      & \textsf{xsd:float}   & yes \\
+\role{hasName}        & $\top$                 & \textsf{xsd:string}  & yes \\
+\role{hasEmail}       & \concept{Person}       & \textsf{xsd:string}  & no \\
+\role{hasRating}      & \concept{Review}       & \textsf{xsd:int}     & yes \\
+\role{stockQuantity}  & \concept{Product}      & \textsf{xsd:int}     & yes \\
+\role{orderDate}      & \concept{Order}        & \textsf{xsd:string}  & yes \\
+\role{isbn}           & \concept{Book}         & \textsf{xsd:string}  & yes \\
+\role{modelNumber}    & \concept{Electronics}  & \textsf{xsd:string}  & yes \\
+\bottomrule
+\end{tabular}
+\caption{Data properties of the ontology.}\label{tab:data}
+\end{table}
+
+\section{Inclusion axioms on primitives}\label{sec:inclusion}
+
+Inclusion axioms attach necessary conditions to primitive
+concepts. They express, in DL terms, the integrity constraints
+that every individual of the corresponding class must satisfy;
+unlike equivalence axioms, they do not provide a sufficient
+classification criterion. The ontology declares the following
+inclusion axioms on top-level concepts:
+
+\begin{align*}
+\concept{Product} &\sqsubseteq
+   \exists \role{belongsToCategory}.\concept{Category} \\
+\concept{Product} &\sqsubseteq
+   \exists \role{producedBy}.\concept{Manufacturer} \\
+\concept{Order}   &\sqsubseteq
+   \exists \role{contains}.\concept{Product} \\
+\concept{Order}   &\sqsubseteq
+   \exists \role{placedBy}.\concept{Customer} \\
+\concept{Order}   &\sqsubseteq
+   \exists \role{paidBy}.\concept{Payment} \\
+\concept{Order}   &\sqsubseteq
+   \exists \role{hasShippingAddress}.\concept{ShippingAddress} \\
+\concept{Review}  &\sqsubseteq
+   \exists \role{writtenBy}.\concept{Customer} \\
+\concept{Review}  &\sqsubseteq
+   \exists \role{reviewsProduct}.\concept{Product} \\
+\concept{Customer}&\sqsubseteq
+   \exists \role{hasEmail}.\textsf{xsd:string}
+\end{align*}
+
+\noindent
+The intent of these axioms is to enforce the minimum relational
+context that an instance of the corresponding class must have in
+order to be coherent with the modelled reality: a product without
+a category or without a manufacturer would not be a meaningful
+product in this domain; an order without products, customer,
+payment, or shipping address would not be a meaningful order; a
+review that is not attached to a customer and to a product would
+be ungrounded; a customer without an email address could not be
+contacted. These constraints are necessary but not sufficient: an
+individual satisfying all of them is not automatically classified
+as the corresponding concept, since classification requires a
+defined concept (equivalence axiom). The reasoner will, however,
+flag any individual that has been declared as a member of the
+class but fails one of the necessary conditions.
+
+\section{Defined concepts}\label{sec:defined}
+
+The expressive core of the ontology consists of seventeen defined
+concepts, all introduced through equivalence axioms
+$C \equiv D$. The right-hand sides systematically exploit the
+constructors of $\ALCQI$: qualified number restrictions
+($\geq\!n\,R.C$, $\leq\!n\,R.C$), inverse roles ($R^{-}$),
+combinations of existential and universal restrictions, and
+boolean connectives. Table~\ref{tab:defined} lists the complete
+catalogue.
+
+\begin{longtable}{@{}p{4.5cm} p{11cm}@{}}
 \toprule
 \textbf{Defined concept} & \textbf{Equivalence axiom} \\
 \midrule
+\endhead
 \concept{PremiumCustomer}      & $\concept{Customer} \sqcap\, \geq\!5\, \role{placed}.\concept{DeliveredOrder}$ \\
 \concept{NewCustomer}          & $\concept{Customer} \sqcap\, \leq\!1\, \role{placed}.\concept{Order}$ \\
 \concept{OrderlessCustomer}    & $\concept{Customer} \sqcap\, \leq\!0\, \role{placed}.\concept{Order}$ \\
 \concept{PopularProduct}       & $\concept{Product}  \sqcap\, \geq\!3\, \role{hasReview}.\concept{PositiveReview}$ \\
 \concept{UnreviewedProduct}    & $\concept{Product}  \sqcap\, \leq\!0\, \role{hasReview}.\concept{Review}$ \\
-\concept{ControversialProduct} & $\concept{Product}  \sqcap \geq\!1\,\role{hasReview}.\concept{PositiveReview} \sqcap \geq\!1\,\role{hasReview}.\concept{NegativeReview}$ \\
-\concept{HighlyRatedProduct}   & $\concept{Product}  \sqcap \geq\!5\,\role{hasReview}.\concept{PositiveReview} \sqcap \leq\!0\,\role{hasReview}.\concept{NegativeReview}$ \\
+\concept{ControversialProduct} & $\concept{Product}  \sqcap \geq\!1\,\role{hasReview}.\concept{PositiveReview}
+                                  \sqcap \geq\!1\,\role{hasReview}.\concept{NegativeReview}$ \\
+\concept{HighlyRatedProduct}   & $\concept{Product}  \sqcap \geq\!5\,\role{hasReview}.\concept{PositiveReview}
+                                  \sqcap \leq\!0\,\role{hasReview}.\concept{NegativeReview}$ \\
 \concept{BulkOrder}            & $\concept{Order} \sqcap\, \geq\!5\, \role{contains}.\concept{Product}$ \\
 \concept{ActiveOrder}          & $\concept{Order} \sqcap (\concept{PendingOrder} \sqcup \concept{ShippedOrder})$ \\
-\concept{DigitalOnlyOrder}     & $\concept{Order} \sqcap \exists\role{contains}.\concept{DigitalProduct} \sqcap \forall\role{contains}.\concept{DigitalProduct}$ \\
-\concept{PurePhysicalOrder}    & $\concept{Order} \sqcap \exists\role{contains}.\concept{PhysicalProduct} \sqcap \forall\role{contains}.\concept{PhysicalProduct}$ \\
-\concept{MixedOrder}           & $\concept{Order} \sqcap \exists\role{contains}.\concept{PhysicalProduct} \sqcap \exists\role{contains}.\concept{DigitalProduct}$ \\
+\concept{DigitalOnlyOrder}     & $\concept{Order} \sqcap \exists\role{contains}.\concept{DigitalProduct}
+                                  \sqcap \forall\role{contains}.\concept{DigitalProduct}$ \\
+\concept{PurePhysicalOrder}    & $\concept{Order} \sqcap \exists\role{contains}.\concept{PhysicalProduct}
+                                  \sqcap \forall\role{contains}.\concept{PhysicalProduct}$ \\
+\concept{MixedOrder}           & $\concept{Order} \sqcap \exists\role{contains}.\concept{PhysicalProduct}
+                                  \sqcap \exists\role{contains}.\concept{DigitalProduct}$ \\
 \concept{VerifiedReview}       & $\concept{Review}   \sqcap \exists\role{writtenBy}.\concept{PremiumCustomer}$ \\
-\concept{ElectronicsBuyer}     & $\concept{Customer} \sqcap \exists\role{placed}.(\concept{Order} \sqcap \exists\role{contains}.\concept{Electronics})$ \\
+\concept{ElectronicsBuyer}     & $\concept{Customer} \sqcap \exists\role{placed}.(\concept{Order}
+                                  \sqcap \exists\role{contains}.\concept{Electronics})$ \\
 \concept{Reviewer}             & $\concept{Customer} \sqcap\, \geq\!1\, \role{hasWritten}.\concept{Review}$ \\
 \concept{TopReviewer}          & $\concept{Customer} \sqcap\, \geq\!3\, \role{hasWritten}.\concept{Review}$ \\
 \concept{LoyalSeller}          & $\concept{Seller}   \sqcap\, \geq\!10\, \role{sellsProduct}.\concept{Product}$ \\
 \bottomrule
+\caption{Defined concepts of the ontology.}\label{tab:defined}
+\end{longtable}
+
+\vspace{-1em}
+
+\subsection{Cardinality-based classifications}
+
+A first group of defined concepts uses qualified number
+restrictions to classify individuals according to numerical
+thresholds on related entities. \concept{PremiumCustomer}
+identifies customers with at least five delivered orders; the
+restriction is qualified by \concept{DeliveredOrder} rather than
+\concept{Order} so that pending or cancelled orders do not count
+towards the promotion. \concept{NewCustomer} (at most one order)
+and \concept{OrderlessCustomer} (no orders at all) are dual
+notions, useful in operational settings such as targeted
+marketing.
+
+\concept{PopularProduct}, \concept{UnreviewedProduct},
+\concept{ControversialProduct} and \concept{HighlyRatedProduct}
+classify products by reception. The four concepts share a common
+structural pattern but differ in the choice of qualifier
+(\concept{PositiveReview} vs.\ \concept{NegativeReview}) and in
+the cardinality bounds. \concept{ControversialProduct} is
+particularly representative of $\mathcal{Q}$: it combines two
+lower-bound restrictions on the same role with different
+qualifiers, expressing the simultaneous presence of at least one
+positive and at least one negative review.
+\concept{HighlyRatedProduct} couples a lower bound on positive
+reviews with the upper bound $\leq\!0$ on negative reviews,
+producing the strict criterion of a product that has not received
+any negative feedback at all.
+
+\concept{BulkOrder} and \concept{LoyalSeller} are the remaining
+two cardinality-driven concepts, classifying orders that contain
+at least five products and sellers that offer at least ten
+products respectively.
+
+\subsection{Restriction-based classifications}
+
+A second group of defined concepts combines $\exists$ and
+$\forall$ restrictions on the same role to capture more subtle
+modelling intents. \concept{DigitalOnlyOrder} is paradigmatic: an
+order is digital-only if it contains \emph{at least one} digital
+product (existential clause) and \emph{exclusively} digital
+products (universal clause). The conjunction of the two
+restrictions is essential: $\forall \role{contains}.
+\concept{DigitalProduct}$ alone would be vacuously satisfied by
+an order with no products, while $\exists \role{contains}.
+\concept{DigitalProduct}$ alone would be satisfied by mixed
+orders. \concept{PurePhysicalOrder} mirrors the same pattern,
+and \concept{MixedOrder} uses two existentials on different
+qualifiers to express the presence of both physical and digital
+products without any universal commitment.
+
+\concept{ActiveOrder} is the only defined concept in the ontology
+to use the union connective $\sqcup$: an active order is one
+whose status is either pending or shipped. The choice of
+expressing this concept via $\sqcup$ rather than introducing a
+new sub-concept of \concept{Order} keeps the disjoint partition
+of the order lifecycle intact.
+
+\subsection{Defined concepts based on inverse roles}
+
+\concept{Reviewer} and \concept{TopReviewer} are defined through
+the inverse role $\role{hasWritten} \equiv \role{writtenBy}^{-}$,
+not through \role{writtenBy} itself. Operationally, this means
+that the ontology never asserts \role{hasWritten} on any
+individual: the relation is reconstructed by the reasoner from
+the asserted \role{writtenBy} facts. From a modelling perspective,
+this design exposes the $\mathcal{I}$ component of $\ALCQI$
+without requiring the user to maintain bidirectional assertions
+in the assertional component, which would be both redundant and
+error-prone.
+
+\concept{VerifiedReview} depends on another defined concept:
+a review is verified if its author is a premium customer. The
+defined concept \concept{PremiumCustomer} appears on the
+right-hand side of the equivalence axiom, and the reasoner
+classifies reviews only after it has classified customers. This
+ordering is automatic in tableau-based reasoners; it is mentioned
+here only to illustrate the chained nature of classification.
+
+\concept{ElectronicsBuyer} demonstrates the use of nested
+existential restrictions: a customer is an electronics buyer if
+there exists at least one order placed by the customer that
+contains at least one electronics product. The two existentials
+are nested into a single qualified concept, so the
+classification is correct even in the presence of additional
+non-electronics orders.
+
+\section{Assertional component}\label{sec:abox}
+
+The \ABox{} contains 63 individuals. Their distribution across
+the primitive concepts is summarised in
+Table~\ref{tab:abox-distribution}. The choice of how many
+individuals to instantiate is guided by the requirement that
+each defined concept admits at least one inferred instance:
+without this constraint, classification would produce empty
+extensions and the expressive content of the
+\TBox{} would not be observable.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}l r l r l r@{}}
+\toprule
+Concept & \# & Concept & \# & Concept & \# \\
+\midrule
+\concept{Category}      & 6 & \concept{Manufacturer} & 5 & \concept{Brand}      & 4 \\
+\concept{Seller}        & 2 & \concept{Customer}     & 5 & \concept{Smartphone} & 1 \\
+\concept{Laptop}        & 1 & \concept{Tablet}       & 1 & \concept{Shoes}      & 1 \\
+\concept{Book}          & 1 & \concept{Ebook}        & 1 & \concept{MusicAlbum} & 1 \\
+\concept{ShippingAddress}& 4 & \concept{BillingAddress}& 4 & \concept{CreditCardPayment} & 5 \\
+\concept{PayPalPayment} & 2 & \concept{BankTransferPayment} & 1 & \concept{DeliveredOrder}    & 6 \\
+\concept{PendingOrder}  & 1 & \concept{ShippedOrder} & 1 & \concept{PositiveReview} & 6 \\
+\concept{NegativeReview}& 1 & \concept{ShoppingCart} & 1 & \concept{Employee}   & 1 \\
+\concept{Organization}  & 1 & & & & \\
+\bottomrule
 \end{tabular}
-\caption{Selected $\ALCQI$ defined concepts.}
-\label{tab:defined}
+\caption{Distribution of individuals across primitive concepts.}\label{tab:abox-distribution}
 \end{table}
 
 \noindent
-Several modelling choices are worth highlighting. The pair
-\concept{Reviewer}/\concept{TopReviewer} is defined through the
-inverse role $\role{hasWritten} \equiv \role{writtenBy}^{-}$:
-$\role{hasWritten}$ is never explicitly asserted in the
-\ABox{}, yet the reasoner derives every instance of it from the
-corresponding $\role{writtenBy}$ assertion. The pair
-\concept{DigitalOnlyOrder}/\concept{PurePhysicalOrder} combines
-existential and universal restrictions on the same role,
-expressing the joint requirement that an order contains
-\emph{at least one} element of the desired type and \emph{nothing
-but} elements of that type. Cardinality thresholds
-(\concept{PremiumCustomer}, \concept{BulkOrder},
-\concept{LoyalSeller}) make essential use of the qualified number
-restrictions of $\mathcal{Q}$.
+The individuals are organised around five customers
+(\texttt{john\_doe}, \texttt{maria\_rossi}, \texttt{alice\_smith},
+\texttt{bob\_jones}, \texttt{carla\_bianchi}) and seven products
+(\texttt{iphone15}, \texttt{dell\_xps15}, \texttt{galaxy\_tab},
+\texttt{nike\_air}, \texttt{harry\_potter}, \texttt{kindle\_ebook},
+\texttt{spotify\_album}). The customer \texttt{john\_doe} is the
+focal point of the assertional structure: he is linked to five
+delivered orders, four written reviews and one shopping action
+involving an electronics product, so that the defined concepts
+\concept{PremiumCustomer}, \concept{TopReviewer} and
+\concept{ElectronicsBuyer} are all expected to apply to him.
 
-\subsection{A-Box}
+The product \texttt{iphone15} is linked to four distinct reviews
+(three positive and one negative), instantiating both
+\concept{PopularProduct} (three positive reviews satisfy the
+threshold) and \concept{ControversialProduct} (the simultaneous
+presence of positive and negative reviews). The order
+\texttt{order005}, a delivered order containing only the digital
+products \texttt{kindle\_ebook} and \texttt{spotify\_album},
+satisfies both the existential and the universal clause of
+\concept{DigitalOnlyOrder}. The order \texttt{order007}, a
+pending order with five distinct products of mixed type, is
+expected to be inferred as \concept{BulkOrder},
+\concept{MixedOrder} and \concept{ActiveOrder} simultaneously.
+The customer \texttt{alice\_smith}, declared as
+\concept{Customer} with no associated orders, satisfies the
+upper-bound restriction $\leq\!0\, \role{placed}.\concept{Order}$
+and is therefore inferred to be an \concept{OrderlessCustomer}.
 
-The \ABox{} contains 63 individuals: 6 categories, 5 manufacturers,
-4 brands, 2 sellers, 5 customers, 7 products, 8 addresses, 8
-payments, 8 orders, 7 reviews, 1 shopping cart, 1 employee and 1
-organisation. Individuals are constructed so as to make the defined
-concepts non-empty, allowing the classifier to demonstrate the
-intended inferences.
+The construction of the \ABox{} is therefore not arbitrary: each
+group of individuals is designed to trigger a specific defined
+concept, and the totality of the assertions is sufficient to
+populate every defined concept of the \TBox{} with at least one
+instance.
 
 \section{Reasoning and verification}\label{sec:reasoning}
 
 The ontology has been validated under HermiT~1.4.3 within
-Protégé~5.6.9. The reasoner reports global consistency and produces
-a non-trivial inferred classification. Selected derivations:
-
-\begin{itemize}
-  \item the individual \texttt{john\_doe}, asserted as
-  \concept{Customer}, is reclassified as \concept{PremiumCustomer}
-  (five distinct delivered orders), \concept{TopReviewer} (four
-  reviews written, derived through the inverse role
-  \role{hasWritten}), and \concept{ElectronicsBuyer}
-  (one of his orders contains a \concept{Smartphone});
-  \item the individual \texttt{iphone15}, asserted as
-  \concept{Smartphone}, is reclassified as \concept{PopularProduct}
-  (three positive reviews) and \concept{ControversialProduct}
-  (one negative review alongside the positives);
-  \item the order \texttt{order005} is inferred to be a
-  \concept{DigitalOnlyOrder}, whereas \texttt{order007} is
-  simultaneously inferred to be \concept{BulkOrder},
-  \concept{MixedOrder} and \concept{ActiveOrder};
-  \item the individual \texttt{alice\_smith}, asserted only as
-  \concept{Customer} with no associated orders, is reclassified
-  as \concept{OrderlessCustomer}.
-\end{itemize}
-
-\noindent
-In addition to concept reclassification, HermiT populates every
-inverse role automatically: an assertion
-$\role{placedBy}(\text{order001}, \text{john\_doe})$ produces the
-inferred fact $\role{placed}(\text{john\_doe}, \text{order001})$
-without any direct assertion. The ontology metrics, as reported by
-Protégé after reasoning, are summarised in
+Protégé~5.6.9. The reasoner reports global consistency (no
+inconsistencies detected) and produces a non-trivial inferred
+classification, summarised in Table~\ref{tab:inferences}. The
+metrics reported by Protégé after classification are listed in
 Table~\ref{tab:metrics}.
+
+\begin{table}[h]
+\centering
+\small
+\begin{tabular}{@{}l p{10.5cm}@{}}
+\toprule
+\textbf{Individual} & \textbf{Inferred classifications} \\
+\midrule
+\texttt{john\_doe}     & \concept{PremiumCustomer}, \concept{TopReviewer}, \concept{ElectronicsBuyer}, \concept{Reviewer} \\
+\texttt{maria\_rossi}  & \concept{NewCustomer}, \concept{Reviewer} \\
+\texttt{alice\_smith}  & \concept{OrderlessCustomer}, \concept{Reviewer} \\
+\texttt{bob\_jones}    & \concept{Reviewer} \\
+\texttt{iphone15}      & \concept{PopularProduct}, \concept{ControversialProduct} \\
+\texttt{order005}      & \concept{DigitalOnlyOrder} \\
+\texttt{order007}      & \concept{BulkOrder}, \concept{MixedOrder}, \concept{ActiveOrder} \\
+\texttt{order008}      & \concept{ActiveOrder} \\
+\bottomrule
+\end{tabular}
+\caption{Selected inferred classifications produced by HermiT.}\label{tab:inferences}
+\end{table}
+
+\subsection{Inverse role propagation}
+
+In addition to concept reclassification, HermiT populates every
+inverse role automatically. The \ABox{} only declares the
+forward direction of each inverse pair; the reverse direction is
+inferred by the reasoner. For instance, the assertion
+$\role{placedBy}(\texttt{order001}, \texttt{john\_doe})$
+produces the inferred fact $\role{placed}(\texttt{john\_doe},
+\texttt{order001})$, and the same propagation applies to all
+twelve inverse pairs declared in the role box. This mechanism
+is central to the classification of \concept{Reviewer} and
+\concept{TopReviewer}: the role \role{hasWritten} is never
+asserted, yet HermiT derives one instance of it for every
+asserted \role{writtenBy} fact, and the defined concepts can
+then be checked against the derived counts.
+
+\subsection{Worked example: classification of \texttt{john\_doe}}
+
+The customer \texttt{john\_doe} is declared as
+\concept{Customer} in the \ABox{}. The reasoner derives three
+additional classifications, each justified by a distinct chain
+of reasoning. \concept{PremiumCustomer} follows from the
+asserted facts $\role{placedBy}(\texttt{order00$i$},
+\texttt{john\_doe})$ for $i = 1, \ldots, 5$, together with the
+declaration of each \texttt{order00$i$} as
+\concept{DeliveredOrder}. By inverse role propagation, the
+reasoner derives $\role{placed}(\texttt{john\_doe},
+\texttt{order00$i$})$ for $i = 1, \ldots, 5$. The five derived
+facts witness $\geq\!5\, \role{placed}.\concept{DeliveredOrder}$,
+and the equivalence axiom defining \concept{PremiumCustomer} is
+then satisfied. \concept{TopReviewer} follows by analogous
+reasoning on \role{writtenBy}: the four asserted facts
+$\role{writtenBy}(\texttt{review0$j$}, \texttt{john\_doe})$ for
+$j = 1, 5, 6, 7$ are inverted into four \role{hasWritten}
+facts, which exceed the threshold of three required by the
+definition. \concept{ElectronicsBuyer} follows from
+$\role{placed}(\texttt{john\_doe}, \texttt{order001})$ (derived
+by inverse propagation) combined with
+$\role{contains}(\texttt{order001}, \texttt{iphone15})$ and the
+classification of \texttt{iphone15} as \concept{Smartphone}
+$\sqsubseteq$ \concept{Electronics}.
 
 \begin{table}[h]
 \centering
@@ -340,9 +774,49 @@ Disjoint-class axioms & 13 \\
 Inconsistencies detected & 0 \\
 \bottomrule
 \end{tabular}
-\caption{Ontology metrics after classification.}
-\label{tab:metrics}
+\caption{Ontology metrics after classification.}\label{tab:metrics}
 \end{table}
+
+\section{Discussion}\label{sec:discussion}
+
+Several design choices have shaped the final form of the
+ontology. The selection of $\ALCQI$ as the target fragment, in
+preference to richer logics such as $\mathcal{SHOIN}$ or
+$\mathcal{SROIQ}$, has been guided by the observation that
+qualified number restrictions and inverse roles already cover
+all the modelling needs of the domain. Nominals, although
+expressible in OWL~2.0, have been deliberately avoided: every
+classification in the ontology is parametrised by a class or by
+a cardinality threshold, never by a specific individual.
+Similarly, no role hierarchies have been declared, since the
+domain does not exhibit any genuine specialisation between
+relations.
+
+The disjointness axioms have been declared exhaustively rather
+than selectively. An alternative approach would have been to
+omit some of the lower-level disjointness axioms and rely on the
+open-world assumption to leave them under-specified. The
+exhaustive approach has been preferred because it produces a
+sharper inferred hierarchy and makes the role of the reasoner
+visible: any unintended assertion is immediately surfaced as an
+inconsistency rather than tacitly absorbed into the open world.
+
+The ontology does not declare SWRL rules or SHACL shapes. The
+defined concepts of the \TBox{} are sufficient to capture the
+intended classifications, and rule-based reasoning would
+introduce constructs outside the boundaries of the chosen DL
+fragment. Likewise, no SPARQL example queries are provided: the
+ontology is meant to be used through a DL reasoner, with
+classification and instance retrieval as the primary services,
+and the inferred class hierarchy is the principal artefact
+produced by reasoning.
+
+A limitation worth acknowledging is the size of the \ABox{}.
+Sixty-three individuals are sufficient to illustrate every
+defined concept, but they do not stress-test the reasoner. A
+larger \ABox{} would be necessary to evaluate the practical
+scalability of HermiT on this terminology; such an evaluation
+falls outside the scope of the present work.
 
 \section{Conclusion}\label{sec:conclusion}
 
@@ -355,10 +829,13 @@ inverse roles eliminate redundancy in the \ABox{}; existential
 and universal restrictions, occasionally combined on the same
 role, capture the precise semantics of order composition.
 Disjointness and role characteristics (functional,
-inverse-functional, transitive) enforce the integrity constraints
-that are intrinsic to the domain. The resulting knowledge base is
-consistent, classifies non-trivially under HermiT, and exhibits a
-balance between expressive richness and structural clarity.
+inverse-functional, transitive) enforce the integrity
+constraints that are intrinsic to the domain. Seventeen defined
+concepts realise the expressive content of the \TBox{}, and the
+\ABox{} is constructed so that every such concept admits at
+least one inferred instance. The resulting knowledge base is
+consistent, classifies non-trivially under HermiT, and exhibits
+a balance between expressive richness and structural clarity.
 
 \begin{thebibliography}{1}
 \bibitem{baader2017}
