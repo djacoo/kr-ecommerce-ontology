@@ -1,0 +1,1238 @@
+<?xml version="1.0"?>
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:xsd="http://www.w3.org/2001/XMLSchema#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#"
+         xml:base="http://www.semanticweb.org/japo/ontologies/2026/ecommerce"
+         xmlns="http://www.semanticweb.org/japo/ontologies/2026/ecommerce#">
+
+<owl:Ontology rdf:about="http://www.semanticweb.org/japo/ontologies/2026/ecommerce"/>
+
+<owl:ObjectProperty rdf:about="#placedBy">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Order"/>
+  <rdfs:range rdf:resource="#Customer"/>
+  <owl:inverseOf rdf:resource="#placed"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#placed">
+  <rdfs:range rdf:resource="#Order"/>
+  <rdfs:domain rdf:resource="#Customer"/>
+  <owl:inverseOf rdf:resource="#placedBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#contains">
+  <rdfs:range rdf:resource="#Product"/>
+  <rdfs:domain rdf:resource="#Order"/>
+  <owl:inverseOf rdf:resource="#containedIn"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#containedIn">
+  <rdfs:domain rdf:resource="#Product"/>
+  <rdfs:range rdf:resource="#Order"/>
+  <owl:inverseOf rdf:resource="#contains"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasItem">
+  <rdfs:range rdf:resource="#Product"/>
+  <rdfs:domain rdf:resource="#ShoppingCart"/>
+  <owl:inverseOf rdf:resource="#inCart"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#inCart">
+  <rdfs:domain rdf:resource="#Product"/>
+  <rdfs:range rdf:resource="#ShoppingCart"/>
+  <owl:inverseOf rdf:resource="#hasItem"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#ownsCart">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+  <rdfs:range rdf:resource="#ShoppingCart"/>
+  <rdfs:domain rdf:resource="#Customer"/>
+  <owl:inverseOf rdf:resource="#cartOwner"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#cartOwner">
+  <rdfs:domain rdf:resource="#ShoppingCart"/>
+  <rdfs:range rdf:resource="#Customer"/>
+  <owl:inverseOf rdf:resource="#ownsCart"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#sellsProduct">
+  <rdfs:range rdf:resource="#Product"/>
+  <rdfs:domain rdf:resource="#Seller"/>
+  <owl:inverseOf rdf:resource="#soldBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#soldBy">
+  <rdfs:domain rdf:resource="#Product"/>
+  <rdfs:range rdf:resource="#Seller"/>
+  <owl:inverseOf rdf:resource="#sellsProduct"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#producedBy">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Product"/>
+  <rdfs:range rdf:resource="#Manufacturer"/>
+  <owl:inverseOf rdf:resource="#produces"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#produces">
+  <rdfs:range rdf:resource="#Product"/>
+  <rdfs:domain rdf:resource="#Manufacturer"/>
+  <owl:inverseOf rdf:resource="#producedBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#belongsToCategory">
+  <rdfs:domain rdf:resource="#Product"/>
+  <rdfs:range rdf:resource="#Category"/>
+  <owl:inverseOf rdf:resource="#categoryOf"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#categoryOf">
+  <rdfs:range rdf:resource="#Product"/>
+  <rdfs:domain rdf:resource="#Category"/>
+  <owl:inverseOf rdf:resource="#belongsToCategory"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasSubCategory">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#TransitiveProperty"/>
+  <rdfs:domain rdf:resource="#Category"/>
+  <rdfs:range rdf:resource="#Category"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasReview">
+  <rdfs:domain rdf:resource="#Product"/>
+  <rdfs:range rdf:resource="#Review"/>
+  <owl:inverseOf rdf:resource="#reviewsProduct"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#reviewsProduct">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="#Product"/>
+  <rdfs:domain rdf:resource="#Review"/>
+  <owl:inverseOf rdf:resource="#hasReview"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#writtenBy">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Review"/>
+  <rdfs:range rdf:resource="#Customer"/>
+  <owl:inverseOf rdf:resource="#hasWritten"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasWritten">
+  <rdfs:range rdf:resource="#Review"/>
+  <rdfs:domain rdf:resource="#Customer"/>
+  <owl:inverseOf rdf:resource="#writtenBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasShippingAddress">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Order"/>
+  <rdfs:range rdf:resource="#ShippingAddress"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasBillingAddress">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Order"/>
+  <rdfs:range rdf:resource="#BillingAddress"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#paidBy">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#InverseFunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Order"/>
+  <rdfs:range rdf:resource="#Payment"/>
+  <owl:inverseOf rdf:resource="#paysFor"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#paysFor">
+  <rdfs:range rdf:resource="#Order"/>
+  <rdfs:domain rdf:resource="#Payment"/>
+  <owl:inverseOf rdf:resource="#paidBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#hasBrand">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:domain rdf:resource="#Product"/>
+  <rdfs:range rdf:resource="#Brand"/>
+  <owl:inverseOf rdf:resource="#brandOf"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#brandOf">
+  <rdfs:range rdf:resource="#Product"/>
+  <rdfs:domain rdf:resource="#Brand"/>
+  <owl:inverseOf rdf:resource="#hasBrand"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#employs">
+  <rdfs:domain rdf:resource="#Organization"/>
+  <rdfs:range rdf:resource="#Employee"/>
+  <owl:inverseOf rdf:resource="#employedBy"/>
+</owl:ObjectProperty>
+
+<owl:ObjectProperty rdf:about="#employedBy">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="#Organization"/>
+  <rdfs:domain rdf:resource="#Employee"/>
+  <owl:inverseOf rdf:resource="#employs"/>
+</owl:ObjectProperty>
+
+<owl:DatatypeProperty rdf:about="#hasPrice">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#decimal"/>
+  <rdfs:domain rdf:resource="#Product"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#hasName">
+  <rdfs:domain rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#hasEmail">
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:domain rdf:resource="#Person"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#hasRating">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  <rdfs:domain rdf:resource="#Review"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#stockQuantity">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#integer"/>
+  <rdfs:domain rdf:resource="#Product"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#orderDate">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:domain rdf:resource="#Order"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#isbn">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:domain rdf:resource="#Book"/>
+</owl:DatatypeProperty>
+
+<owl:DatatypeProperty rdf:about="#modelNumber">
+  <rdf:type rdf:resource="http://www.w3.org/2002/07/owl#FunctionalProperty"/>
+  <rdfs:range rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+  <rdfs:domain rdf:resource="#Electronics"/>
+</owl:DatatypeProperty>
+
+<owl:Class rdf:about="#Agent">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Product">
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="#Manufacturer"/>
+      <owl:onProperty rdf:resource="#producedBy"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="#Category"/>
+      <owl:onProperty rdf:resource="#belongsToCategory"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Order">
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="#ShippingAddress"/>
+      <owl:onProperty rdf:resource="#hasShippingAddress"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="#Payment"/>
+      <owl:onProperty rdf:resource="#paidBy"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="#Customer"/>
+      <owl:onProperty rdf:resource="#placedBy"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="#Product"/>
+      <owl:onProperty rdf:resource="#contains"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Payment">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Address">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Review">
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="#Product"/>
+      <owl:onProperty rdf:resource="#reviewsProduct"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="#Customer"/>
+      <owl:onProperty rdf:resource="#writtenBy"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Category">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ShoppingCart">
+  <rdfs:subClassOf rdf:resource="http://www.w3.org/2002/07/owl#Thing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Person">
+  <rdfs:subClassOf rdf:resource="#Agent"/>
+  <owl:disjointWith rdf:resource="#Organization"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Organization">
+  <rdfs:subClassOf rdf:resource="#Agent"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Customer">
+  <rdfs:subClassOf>
+    <owl:Restriction>
+      <owl:someValuesFrom rdf:resource="http://www.w3.org/2001/XMLSchema#string"/>
+      <owl:onProperty rdf:resource="#hasEmail"/>
+    </owl:Restriction>
+  </rdfs:subClassOf>
+  <rdfs:subClassOf rdf:resource="#Person"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Seller">
+  <rdfs:subClassOf rdf:resource="#Person"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Employee">
+  <rdfs:subClassOf rdf:resource="#Person"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Manufacturer">
+  <rdfs:subClassOf rdf:resource="#Organization"/>
+  <owl:disjointWith rdf:resource="#Brand"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Brand">
+  <rdfs:subClassOf rdf:resource="#Organization"/>
+</owl:Class>
+
+<owl:Class rdf:about="#PhysicalProduct">
+  <rdfs:subClassOf rdf:resource="#Product"/>
+  <owl:disjointWith rdf:resource="#DigitalProduct"/>
+</owl:Class>
+
+<owl:Class rdf:about="#DigitalProduct">
+  <rdfs:subClassOf rdf:resource="#Product"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Electronics">
+  <rdfs:subClassOf rdf:resource="#PhysicalProduct"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Clothing">
+  <rdfs:subClassOf rdf:resource="#PhysicalProduct"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Book">
+  <rdfs:subClassOf rdf:resource="#PhysicalProduct"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Smartphone">
+  <rdfs:subClassOf rdf:resource="#Electronics"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Laptop">
+  <rdfs:subClassOf rdf:resource="#Electronics"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Tablet">
+  <rdfs:subClassOf rdf:resource="#Electronics"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Shirt">
+  <rdfs:subClassOf rdf:resource="#Clothing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Trousers">
+  <rdfs:subClassOf rdf:resource="#Clothing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Shoes">
+  <rdfs:subClassOf rdf:resource="#Clothing"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Ebook">
+  <rdfs:subClassOf rdf:resource="#DigitalProduct"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Software">
+  <rdfs:subClassOf rdf:resource="#DigitalProduct"/>
+</owl:Class>
+
+<owl:Class rdf:about="#MusicAlbum">
+  <rdfs:subClassOf rdf:resource="#DigitalProduct"/>
+</owl:Class>
+
+<owl:Class rdf:about="#PendingOrder">
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ShippedOrder">
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#DeliveredOrder">
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#CancelledOrder">
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#CreditCardPayment">
+  <rdfs:subClassOf rdf:resource="#Payment"/>
+</owl:Class>
+
+<owl:Class rdf:about="#PayPalPayment">
+  <rdfs:subClassOf rdf:resource="#Payment"/>
+</owl:Class>
+
+<owl:Class rdf:about="#BankTransferPayment">
+  <rdfs:subClassOf rdf:resource="#Payment"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ShippingAddress">
+  <rdfs:subClassOf rdf:resource="#Address"/>
+  <owl:disjointWith rdf:resource="#BillingAddress"/>
+</owl:Class>
+
+<owl:Class rdf:about="#BillingAddress">
+  <rdfs:subClassOf rdf:resource="#Address"/>
+</owl:Class>
+
+<owl:Class rdf:about="#PositiveReview">
+  <rdfs:subClassOf rdf:resource="#Review"/>
+  <owl:disjointWith rdf:resource="#NegativeReview"/>
+</owl:Class>
+
+<owl:Class rdf:about="#NegativeReview">
+  <rdfs:subClassOf rdf:resource="#Review"/>
+</owl:Class>
+
+<owl:Class rdf:about="#PremiumCustomer">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Customer"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#DeliveredOrder"/>
+          <owl:onProperty rdf:resource="#placed"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">5</owl:minQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Customer"/>
+</owl:Class>
+
+<owl:Class rdf:about="#NewCustomer">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Customer"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#Order"/>
+          <owl:onProperty rdf:resource="#placed"/>
+          <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:maxQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Customer"/>
+</owl:Class>
+
+<owl:Class rdf:about="#PopularProduct">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Product"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#PositiveReview"/>
+          <owl:onProperty rdf:resource="#hasReview"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">3</owl:minQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Product"/>
+</owl:Class>
+
+<owl:Class rdf:about="#UnreviewedProduct">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Product"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#Review"/>
+          <owl:onProperty rdf:resource="#hasReview"/>
+          <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">0</owl:maxQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Product"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ControversialProduct">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Product"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#PositiveReview"/>
+          <owl:onProperty rdf:resource="#hasReview"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+        </owl:Restriction>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#NegativeReview"/>
+          <owl:onProperty rdf:resource="#hasReview"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Product"/>
+</owl:Class>
+
+<owl:Class rdf:about="#HighlyRatedProduct">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Product"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#PositiveReview"/>
+          <owl:onProperty rdf:resource="#hasReview"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">5</owl:minQualifiedCardinality>
+        </owl:Restriction>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#NegativeReview"/>
+          <owl:onProperty rdf:resource="#hasReview"/>
+          <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">0</owl:maxQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Product"/>
+</owl:Class>
+
+<owl:Class rdf:about="#BulkOrder">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Order"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#Product"/>
+          <owl:onProperty rdf:resource="#contains"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">5</owl:minQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#LoyalSeller">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Seller"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#Product"/>
+          <owl:onProperty rdf:resource="#sellsProduct"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">10</owl:minQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Seller"/>
+</owl:Class>
+
+<owl:Class rdf:about="#VerifiedReview">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Review"/>
+        <owl:Restriction>
+          <owl:onProperty rdf:resource="#writtenBy"/>
+          <owl:someValuesFrom rdf:resource="#PremiumCustomer"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Review"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ActiveOrder">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Order"/>
+        <owl:Class>
+          <owl:unionOf rdf:parseType="Collection">
+            <rdf:Description rdf:about="#PendingOrder"/>
+            <rdf:Description rdf:about="#ShippedOrder"/>
+          </owl:unionOf>
+        </owl:Class>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#DigitalOnlyOrder">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Order"/>
+        <owl:Restriction>
+          <owl:someValuesFrom rdf:resource="#DigitalProduct"/>
+          <owl:onProperty rdf:resource="#contains"/>
+        </owl:Restriction>
+        <owl:Restriction>
+          <owl:allValuesFrom rdf:resource="#DigitalProduct"/>
+          <owl:onProperty rdf:resource="#contains"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#PurePhysicalOrder">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Order"/>
+        <owl:Restriction>
+          <owl:someValuesFrom rdf:resource="#PhysicalProduct"/>
+          <owl:onProperty rdf:resource="#contains"/>
+        </owl:Restriction>
+        <owl:Restriction>
+          <owl:allValuesFrom rdf:resource="#PhysicalProduct"/>
+          <owl:onProperty rdf:resource="#contains"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#MixedOrder">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Order"/>
+        <owl:Restriction>
+          <owl:someValuesFrom rdf:resource="#PhysicalProduct"/>
+          <owl:onProperty rdf:resource="#contains"/>
+        </owl:Restriction>
+        <owl:Restriction>
+          <owl:someValuesFrom rdf:resource="#DigitalProduct"/>
+          <owl:onProperty rdf:resource="#contains"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Order"/>
+</owl:Class>
+
+<owl:Class rdf:about="#ElectronicsBuyer">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Customer"/>
+        <owl:Restriction>
+          <owl:someValuesFrom>
+            <owl:Class>
+              <owl:intersectionOf rdf:parseType="Collection">
+                <rdf:Description rdf:about="#Order"/>
+                <owl:Restriction>
+                  <owl:someValuesFrom rdf:resource="#Electronics"/>
+                  <owl:onProperty rdf:resource="#contains"/>
+                </owl:Restriction>
+              </owl:intersectionOf>
+            </owl:Class>
+          </owl:someValuesFrom>
+          <owl:onProperty rdf:resource="#placed"/>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Customer"/>
+</owl:Class>
+
+<owl:Class rdf:about="#Reviewer">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Customer"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#Review"/>
+          <owl:onProperty rdf:resource="#hasWritten"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">1</owl:minQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Customer"/>
+</owl:Class>
+
+<owl:Class rdf:about="#TopReviewer">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Customer"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#Review"/>
+          <owl:onProperty rdf:resource="#hasWritten"/>
+          <owl:minQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">3</owl:minQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Customer"/>
+</owl:Class>
+
+<owl:Class rdf:about="#OrderlessCustomer">
+  <owl:equivalentClass>
+    <owl:Class>
+      <owl:intersectionOf rdf:parseType="Collection">
+        <rdf:Description rdf:about="#Customer"/>
+        <owl:Restriction>
+          <owl:onClass rdf:resource="#Order"/>
+          <owl:onProperty rdf:resource="#placed"/>
+          <owl:maxQualifiedCardinality rdf:datatype="http://www.w3.org/2001/XMLSchema#nonNegativeInteger">0</owl:maxQualifiedCardinality>
+        </owl:Restriction>
+      </owl:intersectionOf>
+    </owl:Class>
+  </owl:equivalentClass>
+  <rdfs:subClassOf rdf:resource="#Customer"/>
+</owl:Class>
+
+<owl:NamedIndividual rdf:about="#cat_electronics">
+  <rdf:type rdf:resource="#Category"/>
+  <hasSubCategory rdf:resource="#cat_smartphones"/>
+  <hasSubCategory rdf:resource="#cat_laptops"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Electronics</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#cat_smartphones">
+  <rdf:type rdf:resource="#Category"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Smartphones</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#cat_laptops">
+  <rdf:type rdf:resource="#Category"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Laptops</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#cat_fashion">
+  <rdf:type rdf:resource="#Category"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Fashion</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#cat_books">
+  <rdf:type rdf:resource="#Category"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Books</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#cat_digital">
+  <rdf:type rdf:resource="#Category"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Digital Goods</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#apple_inc">
+  <rdf:type rdf:resource="#Manufacturer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Apple Inc.</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#dell_corp">
+  <rdf:type rdf:resource="#Manufacturer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dell Technologies</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#nike_inc">
+  <rdf:type rdf:resource="#Manufacturer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Nike Inc.</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#penguin_books">
+  <rdf:type rdf:resource="#Manufacturer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Penguin Random House</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#samsung_corp">
+  <rdf:type rdf:resource="#Manufacturer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Samsung Electronics</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#apple_brand">
+  <rdf:type rdf:resource="#Brand"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Apple</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#dell_brand">
+  <rdf:type rdf:resource="#Brand"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dell</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#nike_brand">
+  <rdf:type rdf:resource="#Brand"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Nike</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#samsung_brand">
+  <rdf:type rdf:resource="#Brand"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Samsung</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#techstore">
+  <rdf:type rdf:resource="#Seller"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TechStore</hasName>
+  <hasEmail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">sales@techstore.com</hasEmail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#fashionhub">
+  <rdf:type rdf:resource="#Seller"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">FashionHub</hasName>
+  <hasEmail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">info@fashionhub.com</hasEmail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#john_doe">
+  <rdf:type rdf:resource="#Customer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">John Doe</hasName>
+  <hasEmail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">john@example.com</hasEmail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#maria_rossi">
+  <rdf:type rdf:resource="#Customer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Maria Rossi</hasName>
+  <hasEmail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">maria@example.it</hasEmail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#alice_smith">
+  <rdf:type rdf:resource="#Customer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Alice Smith</hasName>
+  <hasEmail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">alice@example.com</hasEmail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#bob_jones">
+  <rdf:type rdf:resource="#Customer"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bob Jones</hasName>
+  <hasEmail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">bob@example.com</hasEmail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#carla_bianchi">
+  <rdf:type rdf:resource="#Customer"/>
+  <ownsCart rdf:resource="#carla_cart"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Carla Bianchi</hasName>
+  <hasEmail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">carla@example.it</hasEmail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#iphone15">
+  <rdf:type rdf:resource="#Smartphone"/>
+  <belongsToCategory rdf:resource="#cat_smartphones"/>
+  <producedBy rdf:resource="#apple_inc"/>
+  <hasBrand rdf:resource="#apple_brand"/>
+  <soldBy rdf:resource="#techstore"/>
+  <stockQuantity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">50</stockQuantity>
+  <hasPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">1199.0</hasPrice>
+  <modelNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">A3102</modelNumber>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">iPhone 15</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#dell_xps15">
+  <rdf:type rdf:resource="#Laptop"/>
+  <belongsToCategory rdf:resource="#cat_laptops"/>
+  <producedBy rdf:resource="#dell_corp"/>
+  <hasBrand rdf:resource="#dell_brand"/>
+  <soldBy rdf:resource="#techstore"/>
+  <stockQuantity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">30</stockQuantity>
+  <hasPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">2299.0</hasPrice>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Dell XPS 15</hasName>
+  <modelNumber rdf:datatype="http://www.w3.org/2001/XMLSchema#string">XPS-15-9530</modelNumber>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#galaxy_tab">
+  <rdf:type rdf:resource="#Tablet"/>
+  <belongsToCategory rdf:resource="#cat_electronics"/>
+  <producedBy rdf:resource="#samsung_corp"/>
+  <hasBrand rdf:resource="#samsung_brand"/>
+  <soldBy rdf:resource="#techstore"/>
+  <stockQuantity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">40</stockQuantity>
+  <hasPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">799.0</hasPrice>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Samsung Galaxy Tab S9</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#nike_air">
+  <rdf:type rdf:resource="#Shoes"/>
+  <belongsToCategory rdf:resource="#cat_fashion"/>
+  <producedBy rdf:resource="#nike_inc"/>
+  <hasBrand rdf:resource="#nike_brand"/>
+  <soldBy rdf:resource="#fashionhub"/>
+  <stockQuantity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">120</stockQuantity>
+  <hasPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">189.0</hasPrice>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Nike Air Max</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#harry_potter">
+  <rdf:type rdf:resource="#Book"/>
+  <belongsToCategory rdf:resource="#cat_books"/>
+  <producedBy rdf:resource="#penguin_books"/>
+  <hasPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">15.0</hasPrice>
+  <stockQuantity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">200</stockQuantity>
+  <isbn rdf:datatype="http://www.w3.org/2001/XMLSchema#string">978-0747532699</isbn>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Harry Potter and the Philosopher's Stone</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#kindle_ebook">
+  <rdf:type rdf:resource="#Ebook"/>
+  <belongsToCategory rdf:resource="#cat_digital"/>
+  <producedBy rdf:resource="#penguin_books"/>
+  <hasPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">8.99</hasPrice>
+  <stockQuantity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">99999</stockQuantity>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Hyperion (Ebook)</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#spotify_album">
+  <rdf:type rdf:resource="#MusicAlbum"/>
+  <belongsToCategory rdf:resource="#cat_digital"/>
+  <producedBy rdf:resource="#penguin_books"/>
+  <hasPrice rdf:datatype="http://www.w3.org/2001/XMLSchema#decimal">9.99</hasPrice>
+  <stockQuantity rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">99999</stockQuantity>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">The Dark Side of the Moon</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#addr_jd">
+  <rdf:type rdf:resource="#ShippingAddress"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">John's address - Verona, IT</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#addr_jd_b">
+  <rdf:type rdf:resource="#BillingAddress"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">John's billing - Verona, IT</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#addr_mr">
+  <rdf:type rdf:resource="#ShippingAddress"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Maria's address - Milan, IT</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#addr_mr_b">
+  <rdf:type rdf:resource="#BillingAddress"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Maria's billing - Milan, IT</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#addr_bj">
+  <rdf:type rdf:resource="#ShippingAddress"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bob's address - Rome, IT</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#addr_bj_b">
+  <rdf:type rdf:resource="#BillingAddress"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Bob's billing - Rome, IT</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#addr_cb">
+  <rdf:type rdf:resource="#ShippingAddress"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Carla's address - Turin, IT</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#addr_cb_b">
+  <rdf:type rdf:resource="#BillingAddress"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Carla's billing - Turin, IT</hasName>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pay001">
+  <rdf:type rdf:resource="#CreditCardPayment"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pay002">
+  <rdf:type rdf:resource="#CreditCardPayment"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pay003">
+  <rdf:type rdf:resource="#PayPalPayment"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pay004">
+  <rdf:type rdf:resource="#CreditCardPayment"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pay005">
+  <rdf:type rdf:resource="#BankTransferPayment"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pay006">
+  <rdf:type rdf:resource="#CreditCardPayment"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pay007">
+  <rdf:type rdf:resource="#PayPalPayment"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#pay008">
+  <rdf:type rdf:resource="#CreditCardPayment"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#order001">
+  <rdf:type rdf:resource="#DeliveredOrder"/>
+  <placedBy rdf:resource="#john_doe"/>
+  <contains rdf:resource="#iphone15"/>
+  <hasShippingAddress rdf:resource="#addr_jd"/>
+  <hasBillingAddress rdf:resource="#addr_jd_b"/>
+  <paidBy rdf:resource="#pay001"/>
+  <orderDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2025-09-01</orderDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#order002">
+  <rdf:type rdf:resource="#DeliveredOrder"/>
+  <placedBy rdf:resource="#john_doe"/>
+  <contains rdf:resource="#dell_xps15"/>
+  <hasShippingAddress rdf:resource="#addr_jd"/>
+  <hasBillingAddress rdf:resource="#addr_jd_b"/>
+  <paidBy rdf:resource="#pay002"/>
+  <orderDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2025-09-15</orderDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#order003">
+  <rdf:type rdf:resource="#DeliveredOrder"/>
+  <placedBy rdf:resource="#john_doe"/>
+  <contains rdf:resource="#harry_potter"/>
+  <hasShippingAddress rdf:resource="#addr_jd"/>
+  <hasBillingAddress rdf:resource="#addr_jd_b"/>
+  <paidBy rdf:resource="#pay003"/>
+  <orderDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2025-10-05</orderDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#order004">
+  <rdf:type rdf:resource="#DeliveredOrder"/>
+  <placedBy rdf:resource="#john_doe"/>
+  <contains rdf:resource="#nike_air"/>
+  <hasShippingAddress rdf:resource="#addr_jd"/>
+  <hasBillingAddress rdf:resource="#addr_jd_b"/>
+  <paidBy rdf:resource="#pay004"/>
+  <orderDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2025-11-20</orderDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#order005">
+  <rdf:type rdf:resource="#DeliveredOrder"/>
+  <placedBy rdf:resource="#john_doe"/>
+  <contains rdf:resource="#kindle_ebook"/>
+  <contains rdf:resource="#spotify_album"/>
+  <hasShippingAddress rdf:resource="#addr_jd"/>
+  <hasBillingAddress rdf:resource="#addr_jd_b"/>
+  <paidBy rdf:resource="#pay005"/>
+  <orderDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2025-12-08</orderDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#order006">
+  <rdf:type rdf:resource="#DeliveredOrder"/>
+  <placedBy rdf:resource="#maria_rossi"/>
+  <contains rdf:resource="#iphone15"/>
+  <hasShippingAddress rdf:resource="#addr_mr"/>
+  <hasBillingAddress rdf:resource="#addr_mr_b"/>
+  <paidBy rdf:resource="#pay006"/>
+  <orderDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2026-01-10</orderDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#order007">
+  <rdf:type rdf:resource="#PendingOrder"/>
+  <placedBy rdf:resource="#bob_jones"/>
+  <contains rdf:resource="#iphone15"/>
+  <contains rdf:resource="#dell_xps15"/>
+  <contains rdf:resource="#nike_air"/>
+  <contains rdf:resource="#harry_potter"/>
+  <contains rdf:resource="#kindle_ebook"/>
+  <hasShippingAddress rdf:resource="#addr_bj"/>
+  <hasBillingAddress rdf:resource="#addr_bj_b"/>
+  <paidBy rdf:resource="#pay007"/>
+  <orderDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2026-04-22</orderDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#order008">
+  <rdf:type rdf:resource="#ShippedOrder"/>
+  <placedBy rdf:resource="#bob_jones"/>
+  <contains rdf:resource="#dell_xps15"/>
+  <hasShippingAddress rdf:resource="#addr_bj"/>
+  <hasBillingAddress rdf:resource="#addr_bj_b"/>
+  <paidBy rdf:resource="#pay008"/>
+  <orderDate rdf:datatype="http://www.w3.org/2001/XMLSchema#string">2026-05-01</orderDate>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#review01">
+  <rdf:type rdf:resource="#PositiveReview"/>
+  <writtenBy rdf:resource="#john_doe"/>
+  <reviewsProduct rdf:resource="#iphone15"/>
+  <hasRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</hasRating>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#review02">
+  <rdf:type rdf:resource="#PositiveReview"/>
+  <writtenBy rdf:resource="#maria_rossi"/>
+  <reviewsProduct rdf:resource="#iphone15"/>
+  <hasRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</hasRating>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#review03">
+  <rdf:type rdf:resource="#PositiveReview"/>
+  <writtenBy rdf:resource="#bob_jones"/>
+  <reviewsProduct rdf:resource="#iphone15"/>
+  <hasRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</hasRating>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#review04">
+  <rdf:type rdf:resource="#NegativeReview"/>
+  <writtenBy rdf:resource="#alice_smith"/>
+  <reviewsProduct rdf:resource="#iphone15"/>
+  <hasRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">2</hasRating>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#review05">
+  <rdf:type rdf:resource="#PositiveReview"/>
+  <writtenBy rdf:resource="#john_doe"/>
+  <reviewsProduct rdf:resource="#dell_xps15"/>
+  <hasRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</hasRating>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#review06">
+  <rdf:type rdf:resource="#PositiveReview"/>
+  <writtenBy rdf:resource="#john_doe"/>
+  <reviewsProduct rdf:resource="#harry_potter"/>
+  <hasRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">4</hasRating>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#review07">
+  <rdf:type rdf:resource="#PositiveReview"/>
+  <writtenBy rdf:resource="#john_doe"/>
+  <reviewsProduct rdf:resource="#nike_air"/>
+  <hasRating rdf:datatype="http://www.w3.org/2001/XMLSchema#integer">5</hasRating>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#carla_cart">
+  <rdf:type rdf:resource="#ShoppingCart"/>
+  <hasItem rdf:resource="#iphone15"/>
+  <hasItem rdf:resource="#galaxy_tab"/>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#emp001">
+  <rdf:type rdf:resource="#Employee"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">Giulia Verdi</hasName>
+  <hasEmail rdf:datatype="http://www.w3.org/2001/XMLSchema#string">g.verdi@techstore.com</hasEmail>
+</owl:NamedIndividual>
+
+<owl:NamedIndividual rdf:about="#techstore_org">
+  <rdf:type rdf:resource="#Organization"/>
+  <employs rdf:resource="#emp001"/>
+  <hasName rdf:datatype="http://www.w3.org/2001/XMLSchema#string">TechStore S.r.l.</hasName>
+</owl:NamedIndividual>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#CreditCardPayment"/>
+    <rdf:Description rdf:about="#PayPalPayment"/>
+    <rdf:Description rdf:about="#BankTransferPayment"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#PendingOrder"/>
+    <rdf:Description rdf:about="#ShippedOrder"/>
+    <rdf:Description rdf:about="#DeliveredOrder"/>
+    <rdf:Description rdf:about="#CancelledOrder"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Ebook"/>
+    <rdf:Description rdf:about="#Software"/>
+    <rdf:Description rdf:about="#MusicAlbum"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Shirt"/>
+    <rdf:Description rdf:about="#Trousers"/>
+    <rdf:Description rdf:about="#Shoes"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Smartphone"/>
+    <rdf:Description rdf:about="#Laptop"/>
+    <rdf:Description rdf:about="#Tablet"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Electronics"/>
+    <rdf:Description rdf:about="#Clothing"/>
+    <rdf:Description rdf:about="#Book"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Customer"/>
+    <rdf:Description rdf:about="#Seller"/>
+    <rdf:Description rdf:about="#Employee"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+<owl:AllDisjointClasses>
+  <owl:members rdf:parseType="Collection">
+    <rdf:Description rdf:about="#Agent"/>
+    <rdf:Description rdf:about="#Product"/>
+    <rdf:Description rdf:about="#Order"/>
+    <rdf:Description rdf:about="#Payment"/>
+    <rdf:Description rdf:about="#Address"/>
+    <rdf:Description rdf:about="#Review"/>
+    <rdf:Description rdf:about="#Category"/>
+    <rdf:Description rdf:about="#ShoppingCart"/>
+  </owl:members>
+</owl:AllDisjointClasses>
+
+
+</rdf:RDF>
